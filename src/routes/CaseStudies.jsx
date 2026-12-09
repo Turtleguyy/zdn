@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
 import { FaTimes } from "react-icons/fa";
-import PermissionsCode from "../assets/permissions-code.png";
 import PermissionsImage from "../assets/permissions.png";
 
 const thumbnailClass =
@@ -66,6 +65,123 @@ function ImageLightbox({ src, onClose }) {
   );
 }
 
+function CodeSample({ label, children }) {
+  return (
+    <figure className="code-sample">
+      <pre tabIndex={0}>
+        <code>{children.trim()}</code>
+      </pre>
+      <figcaption>{label}</figcaption>
+    </figure>
+  );
+}
+
+const componentSample = `
+// One component, a small set of variants, accessible by default.
+// Feature teams pick a variant; they don't restyle the button.
+const variants = {
+  primary: "bg-brand-600 text-white hover:bg-brand-700",
+  secondary: "border border-gray-300 bg-white hover:bg-gray-50",
+  danger: "bg-red-600 text-white hover:bg-red-700",
+};
+
+export function Button({
+  variant = "primary",
+  size = "md",
+  loading = false,
+  disabled,
+  children,
+  ...props
+}) {
+  return (
+    <button
+      type="button"
+      className={cx(base, variants[variant], sizes[size])}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      {loading && <Spinner aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
+`;
+
+const permissionsSample = `
+// Centralized permission logic for UI access control.
+// Combines role-based access, explicit overrides, and feature state.
+export function usePermissions() {
+  const { isOwner, isAdministrator, isInternal } = useStoreState(
+    (state) => state.user,
+  );
+  const isAdmin = isInternal || isOwner || isAdministrator;
+
+  const { data: features } = useQuery(fetchSubscriberFeatures());
+  const { data: access } = useQuery(fetchUserAccess());
+
+  // Use a Set to keep permission checks O(1) as feature count grows.
+  const { grantedAccess, isUnmanagedUser } = useMemo(
+    () => ({
+      grantedAccess: new Set(
+        access
+          ?.filter(({ denyAccess }) => !denyAccess)
+          .map(({ featureKey }) => featureKey),
+      ),
+      isUnmanagedUser: !access?.length,
+    }),
+    [access],
+  );
+
+  // Expose a simple boolean map so UI logic stays declarative.
+  return useMemo(() => {
+    const permissions = { isAdmin, isInternal };
+    if (!features) return permissions;
+
+    // Explicit grants override feature state so beta users can access
+    // non-live features.
+    features.forEach((feature) => {
+      const hasExplicitAccess = grantedAccess.has(feature.key);
+      const hasImplicitAccess =
+        feature.isLive && (isOwner || isUnmanagedUser);
+      permissions[feature.key] =
+        isInternal || hasExplicitAccess || hasImplicitAccess;
+    });
+
+    return permissions;
+  }, [features, isInternal, isOwner, grantedAccess, isUnmanagedUser]);
+}
+`;
+
+const registrySample = `
+// Each feature describes itself once. The sidebar, the router, and the
+// access checks all read from this list instead of hard-coding rules.
+export const features = [
+  {
+    key: "reports",
+    label: "Reports",
+    path: "/reports",
+    group: "Analytics",
+    order: 20,
+    requires: {
+      permission: "reports",       // from usePermissions()
+      flag: "reports-v2",          // LaunchDarkly
+      entitlement: "analytics",    // what the account pays for
+    },
+  },
+  // ...
+];
+
+// The sidebar renders only what the current user can actually open.
+export function useVisibleFeatures() {
+  const can = useAccessEvaluator(); // roles + flags + entitlements
+  return useMemo(
+    () => features.filter((f) => can(f.requires)).sort(byGroupThenOrder),
+    [can],
+  );
+}
+`;
+
 export default function CaseStudies() {
   const [openImage, setOpenImage] = useState(null);
 
@@ -73,113 +189,180 @@ export default function CaseStudies() {
     <>
       <h1>Case Studies</h1>
       <p>
-        These are representative projects from my most recent role. Most of my
-        work lived in private repositories and production systems, so the
-        examples below focus on implementation approach, product constraints,
-        and outcomes.
+        These are three projects from AgencyKPI, where I led the frontend from
+        2022 until the company closed in early 2026. Our apps served a few
+        hundred insurance agencies across about ten agency networks.
+      </p>
+      <p>
+        When the company shut down, the code and products went with it. So the
+        code samples here are simplified reconstructions, each one labeled. The
+        thinking behind them is the real part.
       </p>
       <nav className="case-study-jump mt-6" aria-label="Case study navigation">
+        <a href="#component-library-platform">Component Library</a>
         <a href="#permissions-platform">Permissions Platform</a>
         <a href="#sidebar-registry">Sidebar & Feature Registry</a>
-        <a href="#component-library-platform">Component Library Platform</a>
       </nav>
+
+      <article
+        id="component-library-platform"
+        className="case-study mt-8 scroll-mt-6"
+      >
+        <h2>Shared React Component Library</h2>
+        <h3>Context</h3>
+        <p>
+          We had several production React apps growing side by side, and each
+          one had its own idea of what a button was. A few shared components
+          existed, but nobody agreed on how to use them, so every team rebuilt
+          the same patterns with slightly different behavior.
+        </p>
+        <p>
+          That cost us everywhere: QA retested the same UI in every app,
+          onboarding meant learning several dialects of &ldquo;our design
+          system,&rdquo; and fixing a bug meant fixing it several times.
+        </p>
+        <h3>Outcome</h3>
+        <p>
+          The library became the foundation for all five of our production
+          apps. A bug fixed once was fixed everywhere, a feature added once
+          shipped everywhere, and the apps finally looked and behaved like one
+          product. Feature work sped up because people assembled screens from
+          parts that already worked.
+        </p>
+        <details className="mt-5">
+          <summary>How I built it</summary>
+          <h3>My Role</h3>
+          <p>
+            I built the library from scratch and owned it: strategy, component
+            APIs, documentation, and getting other teams to actually use it.
+          </p>
+          <h3>Constraints</h3>
+          <ul className="list-inside list-disc">
+            <li>We couldn&rsquo;t pause feature work for a big rewrite</li>
+            <li>Each app had its own surfaces and release schedule</li>
+            <li>Migration had to happen a little at a time</li>
+          </ul>
+          <h3>Decisions & Tradeoffs</h3>
+          <p>
+            I started small on purpose: buttons, links, and icons. They were
+            low-risk, used everywhere, and good for proving the patterns. Once
+            teams trusted those, I moved on to forms, tables, and layout
+            primitives. That was slower than designing the whole system at
+            once, but people adopted it instead of working around it.
+          </p>
+          <h3>Implementation</h3>
+          <p>
+            Every component got a small, predictable API, standard interaction
+            states, and accessibility built in. Everything was documented in
+            Storybook, and Tailwind theme values served as our design tokens,
+            so the library and the apps pulled from the same source of truth.
+          </p>
+          <CodeSample label="Simplified reconstruction of the library's Button API">
+            {componentSample}
+          </CodeSample>
+          <p>
+            There was no big migration day. New work used shared components by
+            default, and older screens were upgraded whenever someone touched
+            them anyway. Delivery never stopped, and the differences between
+            apps steadily shrank.
+          </p>
+          <h3>What I Learned</h3>
+          <p>
+            Adoption is a people problem before it&rsquo;s a code problem. The
+            components that took off fastest were the ones I paired on with a
+            feature team first, not the ones with the best docs.
+          </p>
+        </details>
+      </article>
 
       <article
         id="permissions-platform"
         className="case-study mt-8 scroll-mt-6"
       >
-        <h2>Enterprise Permissions & Access Control Platform</h2>
-        <img
-          src={PermissionsImage}
-          alt="User permissions interface"
-          className={thumbnailClass}
+        <h2>Enterprise Permissions & Access Control</h2>
+        <button
+          type="button"
+          className="cursor-pointer"
           onClick={() => setOpenImage(PermissionsImage)}
-        />
+          aria-label="Enlarge the permissions screen screenshot"
+        >
+          <img
+            src={PermissionsImage}
+            alt="User permissions screen showing features grouped by product area, each marked granted, denied, or unassigned"
+            className={thumbnailClass}
+          />
+        </button>
         <h3>Context</h3>
         <p>
-          The project started from a high-level request: enterprise customers
-          needed a way to manage users and access across multiple product
-          modules.
+          It started as a one-line request: enterprise customers needed to
+          manage who could see and do what across our product modules.
         </p>
         <p>
-          Existing permissions were inconsistent and difficult to reason about.
-          Admins couldn&rsquo;t quickly determine effective access, inheritance
-          behavior was unclear, and support frequently handled permission
-          confusion.
+          The existing permissions were a tangle. Admins couldn&rsquo;t tell
+          what access someone actually had, inheritance was a guessing game,
+          and &ldquo;why can&rsquo;t I see this?&rdquo; was a regular support
+          ticket.
         </p>
         <h3>Outcome</h3>
         <p>
-          Admin workflows became faster and more predictable, support tickets
-          tied to permission confusion were reduced, and the model scaled
-          cleanly as new modules were added.
+          Admins could finally see and change access with confidence. Support
+          tickets about permission confusion dropped, and the model absorbed
+          new modules without a redesign.
         </p>
         <details className="mt-5">
-          <summary>
-            View role, constraints, decisions, and implementation
-          </summary>
+          <summary>How I built it</summary>
           <h3>My Role</h3>
           <p>
-            I led the project end-to-end: discovery, UX design, technical
-            planning, ticket writing across frontend/backend/database, frontend
-            implementation, rollout coordination, and release.
+            I led it end to end: discovery, UX design, technical planning,
+            writing the frontend, backend, and database tickets, building the
+            frontend, and coordinating the rollout.
           </p>
           <h3>Constraints</h3>
           <ul className="list-inside list-disc">
             <li>
-              Permissions had to support multiple apps, roles, and account-level
+              It had to work across multiple apps, roles, and account-level
               variations
             </li>
-            <li>
-              Logic needed to evolve without forcing widespread UI rewrites
-            </li>
-            <li>Admin workflows had to minimize accidental misconfiguration</li>
+            <li>The rules needed to change without UI rewrites</li>
+            <li>Misconfiguring someone&rsquo;s access had to be hard</li>
           </ul>
           <h3>Decisions & Tradeoffs</h3>
           <p>
-            I standardized the model around two layers: group-level permissions
-            plus per-user overrides. That required more upfront architecture
-            work, but gave us predictable inheritance and better long-term
-            maintainability than scattered per-screen logic.
+            I built the model on two layers: permissions set at the group
+            level, plus explicit overrides per user. It took more architecture
+            up front, but inheritance became predictable, and we stopped
+            scattering permission logic across individual screens.
           </p>
           <h3>Implementation</h3>
-          <p>I designed and implemented a modular permissions system that:</p>
+          <p>The admin interface:</p>
           <ul className="list-inside list-disc">
+            <li>Shows group inheritance alongside per-user overrides</li>
             <li>
-              Supports group inheritance with explicit user-level overrides
+              Makes every access state obvious: Granted, Denied, or Unassigned
             </li>
-            <li>
-              Surfaces access state clearly (Granted / Denied / Unassigned)
-            </li>
-            <li>Allows bulk or individual control</li>
-            <li>Groups permissions by product area</li>
-            <li>Supports scalability as new modules are added</li>
+            <li>Supports bulk changes and one-off changes</li>
+            <li>Groups permissions by product area so admins can scan them</li>
           </ul>
           <p>
-            I focused heavily on state visibility, scanning efficiency, and
-            minimizing accidental misconfiguration.
+            Under the hood, the app had to handle roles, beta-feature
+            overrides, and live/not-live feature state without conditionals
+            sprinkled through every component. I put all of that in one hook
+            that hands components a simple map of true/false values.
           </p>
-          <img
-            src={PermissionsCode}
-            alt="Permissions implementation code"
-            className={thumbnailClass}
-            onClick={() => setOpenImage(PermissionsCode)}
-          />
+          <CodeSample label="The permissions hook, lightly reformatted">
+            {permissionsSample}
+          </CodeSample>
           <p>
-            The permission layer needed to support role-based access, explicit
-            overrides for beta features, and dynamic feature state without
-            scattering conditionals throughout the UI. I centralized that logic
-            in a custom hook that exposes a simple boolean map so components
-            remain declarative.
-          </p>
-          <p>
-            I also partnered with backend and data engineers to define API
-            contracts and storage rules for groups, assignments, and overrides
-            so UI behavior matched system behavior consistently.
+            Components just ask <code>permissions.reports</code> and move on. I
+            also worked with our backend and data engineers on the API
+            contracts and storage rules for groups, assignments, and overrides,
+            so what the UI showed always matched what the system enforced.
           </p>
           <h3>What I Learned</h3>
           <p>
-            In hindsight, documenting inheritance edge cases and system diagrams
-            earlier would have reduced iteration time during implementation.
+            I&rsquo;d write down the inheritance edge cases and draw the system
+            diagrams earlier. Every one we found mid-build cost us a round of
+            rework.
           </p>
         </details>
       </article>
@@ -188,143 +371,64 @@ export default function CaseStudies() {
         <h2>Configuration-Driven Sidebar & Feature Registry</h2>
         <h3>Context</h3>
         <p>
-          As the product grew, sidebar navigation and feature visibility were
-          implemented inconsistently across the codebase. This created both
-          product reliability issues and developer maintenance overhead.
-        </p>
-        <p>
-          Navigation configuration was distributed across multiple components
-          and files. Permission checks, ordering, and visibility rules were
-          duplicated and inconsistent, so features could appear in navigation
-          even when users could not access them.
+          As the product grew, the rules for what showed up in the sidebar
+          ended up scattered across the codebase. Permission checks, ordering, and
+          visibility were copied between components and had drifted apart, so
+          users would sometimes see a nav link to a feature they couldn&rsquo;t
+          open.
         </p>
         <h3>Outcome</h3>
         <p>
-          Navigation behavior became consistent and safer across the product.
-          Duplicate permission logic was reduced, inaccessible features stopped
-          surfacing in the sidebar, and adding new features became faster and
-          more predictable for the team.
+          The sidebar became consistent and trustworthy: if you could see a
+          feature, you could use it. Duplicate permission logic went away, and
+          adding a new feature to the nav went from a scavenger hunt across
+          files to a single registry entry.
         </p>
         <details className="mt-5">
-          <summary>
-            View role, constraints, decisions, and implementation
-          </summary>
+          <summary>How I built it</summary>
           <h3>My Role</h3>
           <p>
-            I led the architecture and implementation of the new navigation
-            model, defining how features were registered, evaluated, and
-            rendered across the application.
+            I designed and built the new navigation model: how features get
+            registered, how access is evaluated, and how the sidebar renders.
           </p>
           <h3>Constraints</h3>
           <ul className="list-inside list-disc">
             <li>
-              Access behavior depended on roles, feature flags, account config,
+              Access depended on roles, feature flags, account configuration,
               and entitlements
             </li>
             <li>
-              Existing product surfaces had different assumptions about sidebar
-              structure
+              Different parts of the product made different assumptions about
+              the sidebar
             </li>
-            <li>
-              New features still needed to ship while the navigation model was
-              being improved
-            </li>
+            <li>New features kept shipping while I rebuilt the system</li>
           </ul>
           <h3>Decisions & Tradeoffs</h3>
           <p>
-            I shifted the sidebar to a configuration-driven model with a central
-            feature registry and runtime access evaluation. This introduced
-            upfront architectural work, but replaced fragile component-level
-            logic with a predictable, scalable platform pattern.
+            I made the sidebar data-driven: one central registry of features,
+            with access evaluated at runtime. It was more work up front than
+            patching the existing components, but it replaced brittle,
+            copy-pasted logic with one pattern everyone could follow.
           </p>
           <h3>Implementation</h3>
           <p>
-            Features were represented as structured configuration objects with
-            route metadata, grouping, visibility rules, and permission
-            requirements. The sidebar rendered from this data rather than
-            hard-coded UI branches.
+            Each feature is a plain configuration object that lists its route,
+            group, order, and what it requires. The sidebar renders from that
+            list instead of hard-coded branches.
           </p>
-          <p>I designed and implemented:</p>
-          <ul className="list-inside list-disc">
-            <li>A central feature registry for navigation definitions</li>
-            <li>
-              A permission evaluation layer for roles, flags, and account-level
-              capabilities
-            </li>
-            <li>A dynamic sidebar renderer driven by user context</li>
-            <li>
-              A consistent pattern for registering new features without touching
-              multiple UI surfaces
-            </li>
-          </ul>
+          <CodeSample label="Simplified reconstruction of a registry entry and the sidebar hook">
+            {registrySample}
+          </CodeSample>
           <p>
-            This decoupled business rules from presentational components and
-            made navigation behavior easier to reason about, test, and evolve.
+            Business rules now lived in one place and presentation in another,
+            so navigation became easy to reason about, test, and change.
           </p>
-        </details>
-      </article>
-
-      <article
-        id="component-library-platform"
-        className="case-study mt-8 scroll-mt-6"
-      >
-        <h2>Shared React Component Library Platform</h2>
-        <h3>Context</h3>
-        <p>
-          Multiple production React applications were evolving in parallel, but
-          each one was implementing UI patterns differently. Shared components
-          existed in fragments, but there was no clear contract for reuse.
-        </p>
-        <p>
-          Teams were shipping features with duplicated UI logic, inconsistent
-          behavior, and repeated styling decisions. This increased QA overhead,
-          slowed onboarding, and made cross-app maintenance expensive.
-        </p>
-        <h3>Outcome</h3>
-        <p>
-          The platform became the baseline for all active applications. UI
-          consistency improved, duplicate code decreased, and feature teams
-          moved faster because they could assemble from proven building blocks
-          rather than recreate patterns per project.
-        </p>
-        <details className="mt-5">
-          <summary>
-            View role, constraints, decisions, and implementation
-          </summary>
-          <h3>My Role</h3>
+          <h3>What I Learned</h3>
           <p>
-            I drove the component library strategy and implementation,
-            partnering with feature teams to establish adoption patterns and
-            maintain API consistency across applications.
-          </p>
-          <h3>Constraints</h3>
-          <ul className="list-inside list-disc">
-            <li>Could not pause feature delivery for a full rewrite</li>
-            <li>
-              Had to support different product surfaces and release cadences
-            </li>
-            <li>Needed migration paths that worked incrementally</li>
-          </ul>
-          <h3>Decisions & Tradeoffs</h3>
-          <p>
-            I prioritized foundational components with the highest reuse value,
-            but started with smaller, lower-risk pieces (buttons, links, icons)
-            to establish patterns and encourage adoption. Once those were in
-            place and teams were comfortable with the approach, I expanded into
-            more complex components like forms, tables, and layout primitives.
-          </p>
-          <h3>Implementation</h3>
-          <p>
-            I designed and implemented a shared component library with Storybook
-            documentation, standardized interaction states, and clear component
-            APIs. I also established implementation patterns for composition,
-            variant handling, and accessibility defaults.
-          </p>
-          <p>
-            Instead of a one-time migration, I integrated adoption into normal
-            feature work and refactors. New work used shared components by
-            default, and existing screens were upgraded as they were touched.
-            This kept delivery moving while steadily reducing divergence.
+            Most of the bugs weren&rsquo;t in the sidebar at all. They came
+            from different parts of the app disagreeing about what
+            &ldquo;has access&rdquo; meant. Giving them one shared answer fixed
+            more than the nav.
           </p>
         </details>
       </article>
