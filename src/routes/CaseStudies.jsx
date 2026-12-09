@@ -339,16 +339,15 @@ export default function CaseStudies() {
           manage who could see and do what across our product modules.
         </p>
         <p>
-          The existing permissions were a tangle. Admins couldn&rsquo;t tell
-          what access someone actually had, inheritance was a guessing game,
-          and &ldquo;why can&rsquo;t I see this?&rdquo; was a regular support
-          ticket.
+          There was no permissions system to improve. This was greenfield, and
+          the need was close to desperate: our biggest customers had no way to
+          limit what their own people could access.
         </p>
         <h3>Outcome</h3>
         <p>
-          Admins could finally see and change access with confidence. Support
-          tickets about permission confusion dropped, and the model absorbed
-          new modules without a redesign.
+          Enterprise admins could finally control access themselves, and see
+          at a glance what anyone could do. The model absorbed new modules as
+          we shipped them, without a redesign.
         </p>
         <details className="mt-5">
           <summary>How I built it</summary>
@@ -371,8 +370,8 @@ export default function CaseStudies() {
           <p>
             I built the model on two layers: permissions set at the group
             level, plus explicit overrides per user. It took more architecture
-            up front, but inheritance became predictable, and we stopped
-            scattering permission logic across individual screens.
+            up front, but it made inheritance predictable and kept permission
+            logic from getting scattered across individual screens.
           </p>
           <h3>Implementation</h3>
           <p>The admin interface:</p>
