@@ -156,4 +156,20 @@
   .case-study details[open] summary {
     @apply mb-3;
   }
+
+  .code-sample {
+    @apply my-5 max-w-3xl;
+  }
+
+  .code-sample pre {
+    @apply overflow-x-auto rounded-lg border border-panel-border bg-call-to-action p-4 font-mono text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:outline-super-special;
+  }
+
+  .code-sample figcaption {
+    @apply mt-2 font-mono text-xs text-copy/70;
+  }
+
+  .case-study p code {
+    @apply rounded bg-call-to-action px-1 py-0.5 text-[0.9em];
+  }
 }
