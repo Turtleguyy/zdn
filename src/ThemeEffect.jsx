@@ -1,15 +1,16 @@
 import { useEffect } from 'react'
 import SunCalc from 'suncalc'
 
-const LATITUDE = 39.17791945096009
-const LONGITUDE = -94.5441925529041
+// Grove, Oklahoma (city-level, rounded)
+const LATITUDE = 36.59
+const LONGITUDE = -94.77
 
 export function ThemeEffect() {
   useEffect(() => {
     const now = Date.now()
     const times = SunCalc.getTimes(new Date(), LATITUDE, LONGITUDE)
-    const dawn = times.dawn.getTime()
-    const isNight = now < dawn
+    // Dark from dusk until the next dawn
+    const isNight = now < times.dawn.getTime() || now >= times.dusk.getTime()
 
     if (isNight) {
       document.documentElement.classList.add('dark')
