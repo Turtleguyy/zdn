@@ -340,7 +340,7 @@ export default function CaseStudies() {
         </p>
         <p>
           There was no permissions system to improve. This was greenfield, and
-          the need was close to desperate: our biggest customers had no way to
+          the need was close to desperate: enterprise customers had no way to
           limit what their own people could access.
         </p>
         <h3>Outcome</h3>
