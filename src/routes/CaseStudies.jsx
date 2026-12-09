@@ -499,7 +499,10 @@ export default function CaseStudies() {
               Every piece of text was customer-configured and could change per
               language
             </li>
-            <li>Layouts had to work right-to-left as well as left-to-right</li>
+            <li>
+              Layouts had to work right-to-left for Arabic as well as
+              left-to-right
+            </li>
             <li>The UI had to hold up under any combination of brand colors</li>
             <li>Nothing could be hard-coded, not even a single color or string</li>
           </ul>
@@ -523,10 +526,10 @@ export default function CaseStudies() {
           </CodeSample>
           <p>
             Because the apps only consumed content, the hard part was making
-            layouts resilient: translations that ran long, ones that ran
-            short, right-to-left scripts, and brand palettes I&rsquo;d never
-            have picked myself all had to land on the same rules and still look
-            good.
+            layouts resilient. Translations that ran long, Simplified and
+            Traditional Chinese that ran short, Arabic running right to left,
+            and brand palettes I&rsquo;d never have picked myself all had to
+            land on the same layout rules and still look good.
           </p>
         </details>
       </article>
