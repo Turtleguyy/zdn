@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { FaExternalLinkAlt } from "react-icons/fa";
 
 function ExtLink({ href, children }) {
@@ -32,43 +33,77 @@ export default function Projects() {
       <h1>Professional Experience</h1>
 
       <p>
-        Roles and responsibilities across frontend architecture, product
-        delivery, and platform development.
+        Fifteen-plus years of building for the web, from jQuery to React, with
+        a detour through iOS. The short version is{" "}
+        <a href="/zachary_nicoll_resume.pdf">my résumé</a>; the deeper dives
+        are in my <Link to="/case-studies">case studies</Link>.
       </p>
+
+      <Role
+        title="Software Engineering Fellow (AI Evaluation)"
+        company="Handshake AI"
+        dates="Jun 2026 - Present · Contract, on-demand"
+      >
+        <ul className="list-inside list-disc">
+          <li>
+            Evaluate and rank LLM responses to programming questions across
+            many languages, comparing candidate answers head-to-head.
+          </li>
+          <li>
+            Score responses against a strict multi-criteria rubric covering
+            technical correctness, code quality, tone matching, and warmth.
+          </li>
+          <li>
+            Catch subtle bugs, incorrect explanations, and quality gaps in
+            model-generated code, drawing on 15 years of production experience.
+          </li>
+        </ul>
+      </Role>
 
       <Role
         title="Senior Front End Software Engineer"
         company="AgencyKPI"
-        companyUrl="https://www.agencykpi.com/"
         dates="Mar 2022 - Jan 2026"
       >
         <ul className="list-inside list-disc">
           <li>
-            Designed and implemented a shared React component library (Tailwind,
-            Storybook) used across multiple production applications, improving
-            consistency and accelerating delivery.
+            Frontend lead for a three-person team: set our development
+            processes and component standards, and guided two engineers
+            through code review.
           </li>
           <li>
-            Led frontend architecture across multiple React codebases,
-            establishing shared patterns and improving long-term
-            maintainability.
+            Led frontend architecture for React apps serving a few hundred
+            agencies in ~10 insurance agency networks, including configurable
+            dashboards, reporting, and admin workflows.
           </li>
           <li>
-            Shaped ambiguous product initiatives into clearly scoped frontend
-            solutions ready for implementation.
+            Built a shared React component library from scratch, used across
+            five production apps; a fix or feature made once shipped
+            everywhere, and the UI stayed consistent across products.
           </li>
           <li>
-            Collaborated with backend and data engineers to define API contracts
-            and align frontend requirements early in technical design.
+            Owned enterprise user and group permissions from requirements
+            through rollout, and regularly broke large, ambiguous initiatives
+            into scoped deliverables with product and backend partners.
           </li>
           <li>
-            Established durable component patterns and reduced duplication across
-            applications, improving overall developer experience.
+            Shipped safely: ran the full LaunchDarkly flag lifecycle to
+            decouple deploys from releases, handled async states with React
+            Query, and diagnosed production issues with Sentry.
+          </li>
+          <li>
+            Used Cursor agents to implement, debug, and refactor, reviewing
+            every generated change before merge.
           </li>
         </ul>
         <p>
-          <strong>Tech:</strong> CSS, JavaScript, JSX, Node.js, React,
-          Storybook, Tailwind, TypeScript
+          <strong>Tech:</strong> React, JavaScript, TypeScript, Tailwind CSS,
+          Storybook, React Query, LaunchDarkly, Sentry, Cursor
+        </p>
+        <p>
+          <Link to="/case-studies">
+            Read the component library, permissions, and sidebar case studies
+          </Link>
         </p>
       </Role>
 
@@ -80,20 +115,17 @@ export default function Projects() {
       >
         <ul className="list-inside list-disc">
           <li>
-            Delivered production features across React and Ruby on Rails
-            services, integrating frontend workflows with backend data models.
+            Built responsive React interfaces for client products and
+            contributed Ruby on Rails work across the frontend and API
+            boundary.
           </li>
           <li>
-            Adapted quickly to established consulting team patterns, tooling,
-            and development workflows while deepening React expertise.
-          </li>
-          <li>
-            Collaborated with designers and engineers to implement polished UI
-            work aligned with existing design systems and product requirements.
+            Improved accessibility with semantic HTML, keyboard navigation,
+            focus management, and ARIA.
           </li>
         </ul>
         <p>
-          <strong>Tech:</strong> CSS, JavaScript, React, Ruby on Rails, Sass
+          <strong>Tech:</strong> React, JavaScript, Ruby on Rails, CSS, Sass
         </p>
       </Role>
 
@@ -101,34 +133,41 @@ export default function Projects() {
         title="Senior Software Developer"
         company="Intelity"
         companyUrl="https://intelity.com/"
-        dates="Jan 2012 - Jun 2021"
+        dates="Jan 2012 - Jun 2021 · Promoted from Front End Developer → Senior Front End Developer"
       >
         <ul className="list-inside list-disc">
           <li>
-            Took ownership of a Ruby on Rails application managing client data
-            and daily operations, evolving it into a mission-critical internal
-            system.
+            Built white-labeled, guest-facing web experiences deployed across
+            500+ hotels worldwide, with full localization, right-to-left
+            support, and per-brand theming.
           </li>
           <li>
-            Led development of multiple large Ember.js applications, including
-            messaging, device management, and operational tools.
+            Led development of large Ember.js apps for hospitality operations,
+            including real-time messaging, device management, and
+            administration.
           </li>
           <li>
-            Designed and built a custom CMS, then extended it into a web-based
-            counterpart to the company&apos;s native iOS application.
+            Took an early internal Rails tool for client data and grew it into
+            a mission-critical system for daily operations; owned its design,
+            development, and maintenance.
           </li>
           <li>
-            Transitioned into mobile development, led iOS work, and served as a
-            primary contributor across Objective-C and Swift codebases.
+            Built a custom CMS, then extended it into a web counterpart to the
+            native iOS app with shared data and workflows; built in-room dining
+            ordering for web and mobile.
           </li>
           <li>
-            Managed full iOS lifecycle responsibilities including feature
-            delivery, maintenance, and App Store submissions.
+            Moved into mobile to lead the iOS team: primary contributor to the
+            flagship Objective-C/Swift app, from features and maintenance to
+            App Store submissions.
           </li>
         </ul>
         <p>
-          <strong>Tech:</strong> Bash, C#, CSS, Ember.js, JavaScript, jQuery,
-          Objective-C, Ruby on Rails, Sass, SQL, Swift
+          <strong>Tech:</strong> Ember.js, JavaScript, Ruby on Rails, Sass,
+          Objective-C, Swift, jQuery, SQL
+        </p>
+        <p>
+          <Link to="/case-studies">Read the white-label hotel apps case study</Link>
         </p>
       </Role>
 
@@ -140,16 +179,12 @@ export default function Projects() {
       >
         <ul className="list-inside list-disc">
           <li>
-            Built responsive, cross-browser websites from detailed design comps
-            as part of a small front and back-end team.
-          </li>
-          <li>
-            Focused on layout accuracy, responsiveness, and visual consistency
-            across screen sizes and browsers.
+            Built responsive ecommerce sites for REI, Royal Robbins, and ISIS
+            for Women from visual specs for desktop and mobile.
           </li>
         </ul>
         <p>
-          <strong>Tech:</strong> CSS, HTML, JavaScript, jQuery
+          <strong>Tech:</strong> HTML, CSS, JavaScript, jQuery
         </p>
       </Role>
     </>
