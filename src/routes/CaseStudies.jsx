@@ -233,8 +233,9 @@ export default function CaseStudies() {
       </p>
       <p>
         When the company shut down, the code and products went with it. Apart from
-        one hook I saved, the code samples here are simplified reconstructions,
-        each one labeled. The thinking behind them is the real part.
+        one hook I saved, the code samples here are reconstructions. Think of
+        them as museum replicas: faithful in spirit, minus a few scuffs. Each
+        one&rsquo;s labeled.
       </p>
       <nav className="case-study-jump mt-6" aria-label="Case study navigation">
         <a href="#component-library-platform">Component Library</a>
@@ -284,7 +285,8 @@ export default function CaseStudies() {
           </ul>
           <h3>Decisions & Tradeoffs</h3>
           <p>
-            I started small on purpose: buttons, links, and icons. They were
+            I started small on purpose: buttons, links, and icons. Nobody&rsquo;s
+            ever been scared of a button. They were
             low-risk, used everywhere, and good for proving the patterns. Once
             teams trusted those, I moved on to forms, tables, and layout
             primitives. That was slower than designing the whole system at
@@ -423,7 +425,8 @@ export default function CaseStudies() {
           The sidebar became consistent and trustworthy: if you could see a
           feature, you could use it. Duplicate permission logic went away, and
           adding a new feature to the nav went from a scavenger hunt across
-          files to a single registry entry.
+          files to a single registry entry. If you could see it, you could click
+          it. Revolutionary, I know.
         </p>
         <details className="mt-5">
           <summary>How I built it</summary>
