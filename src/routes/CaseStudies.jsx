@@ -194,9 +194,9 @@ export default function CaseStudies() {
         hundred insurance agencies across about ten agency networks.
       </p>
       <p>
-        When the company shut down, the code and products went with it. So the
-        code samples here are simplified reconstructions, each one labeled. The
-        thinking behind them is the real part.
+        When the company shut down, the code and products went with it. Apart from
+        one hook I saved, the code samples here are simplified reconstructions,
+        each one labeled. The thinking behind them is the real part.
       </p>
       <nav className="case-study-jump mt-6" aria-label="Case study navigation">
         <a href="#component-library-platform">Component Library</a>
