@@ -201,8 +201,18 @@ $radius:             4px;
 $header-height:      64px;
 // ...about 20 in all
 
+// Direction-aware helpers: write "start" and "end",
+// and let the language decide which side that is.
+$is-rtl: false !default;
+$start: if($is-rtl, right, left);
+$end:   if($is-rtl, left, right);
+
+@mixin margin-start($value) { margin-#{$start}: $value; }
+@mixin padding-end($value)  { padding-#{$end}: $value; }
+
 // Components only ever reference the theme, never a raw value.
 .menu-item__price {
+  @include margin-start(auto);
   color: $brand-secondary;
   font-family: $font-heading;
 }
@@ -521,7 +531,7 @@ export default function CaseStudies() {
             the guest&rsquo;s language, and layouts were built to mirror
             cleanly for right-to-left languages.
           </p>
-          <CodeSample label="Simplified reconstruction of a hotel theme file">
+          <CodeSample label="Simplified reconstruction of a hotel theme file and the RTL mixins">
             {themeSample}
           </CodeSample>
           <p>
@@ -530,6 +540,22 @@ export default function CaseStudies() {
             Traditional Chinese that ran short, Arabic running right to left,
             and brand palettes I&rsquo;d never have picked myself all had to
             land on the same layout rules and still look good.
+          </p>
+          <p>
+            Arabic was the real test. Flipping a layout to right-to-left broke
+            a lot of it, because every left or right margin, padding, and
+            position was now on the wrong side. I wrote Sass mixins that picked
+            the side from the language&rsquo;s direction, so components said
+            &ldquo;start&rdquo; and &ldquo;end&rdquo; instead of
+            &ldquo;left&rdquo; and &ldquo;right.&rdquo;
+          </p>
+          <h3>What I Learned</h3>
+          <p>
+            Direction is a design decision, not a translation detail. Adding
+            right-to-left support later meant hunting down every hard-coded
+            side. Today CSS logical properties like{" "}
+            <code>margin-inline-start</code> do what those mixins did, and
+            I&rsquo;d use them from day one.
           </p>
         </details>
       </article>
