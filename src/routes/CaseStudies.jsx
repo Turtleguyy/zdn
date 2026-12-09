@@ -248,6 +248,7 @@ export default function CaseStudies() {
         className="case-study mt-8 scroll-mt-6"
       >
         <h2>Shared React Component Library</h2>
+        <p className="subtext">AgencyKPI</p>
         <h3>Context</h3>
         <p>
           We had several production React apps growing side by side, and each
@@ -319,6 +320,7 @@ export default function CaseStudies() {
         className="case-study mt-8 scroll-mt-6"
       >
         <h2>Enterprise Permissions & Access Control</h2>
+        <p className="subtext">AgencyKPI</p>
         <button
           type="button"
           className="cursor-pointer"
@@ -408,6 +410,7 @@ export default function CaseStudies() {
 
       <article id="sidebar-registry" className="case-study mt-8 scroll-mt-6">
         <h2>Configuration-Driven Sidebar & Feature Registry</h2>
+        <p className="subtext">AgencyKPI</p>
         <h3>Context</h3>
         <p>
           As the product grew, the rules for what showed up in the sidebar
