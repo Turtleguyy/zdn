@@ -182,6 +182,32 @@ export function useVisibleFeatures() {
 }
 `;
 
+const themeSample = `
+// _theme.scss: the whole brand in a couple dozen variables.
+// Each hotel got its own copy; nothing else in the codebase knew
+// what a brand looked like.
+$brand-primary:      #7a1f3d;
+$brand-secondary:    #c9a45c;
+$brand-background:   #faf7f2;
+$brand-surface:      #ffffff;
+$brand-text:         #2a2a2a;
+$brand-text-inverse: #ffffff;
+$brand-link:         $brand-primary;
+
+$font-heading:       "Playfair Display", Georgia, serif;
+$font-body:          "Lato", Helvetica, sans-serif;
+
+$radius:             4px;
+$header-height:      64px;
+// ...about 20 in all
+
+// Components only ever reference the theme, never a raw value.
+.menu-item__price {
+  color: $brand-secondary;
+  font-family: $font-heading;
+}
+`;
+
 export default function CaseStudies() {
   const [openImage, setOpenImage] = useState(null);
 
@@ -189,9 +215,11 @@ export default function CaseStudies() {
     <>
       <h1>Case Studies</h1>
       <p>
-        These are three projects from AgencyKPI, where I led the frontend from
-        2022 until the company closed in early 2026. Our apps served a few
-        hundred insurance agencies across about ten agency networks.
+        The first three projects come from AgencyKPI, where I led the frontend
+        from 2022 until the company closed in early 2026. Our apps served a few
+        hundred insurance agencies across about ten agency networks. The last
+        one goes back to Intelity, where guest-facing apps I worked on ran in
+        500+ hotels around the world.
       </p>
       <p>
         When the company shut down, the code and products went with it. Apart from
@@ -202,6 +230,7 @@ export default function CaseStudies() {
         <a href="#component-library-platform">Component Library</a>
         <a href="#permissions-platform">Permissions Platform</a>
         <a href="#sidebar-registry">Sidebar & Feature Registry</a>
+        <a href="#white-label-theming">White-Label Hotel Apps</a>
       </nav>
 
       <article
@@ -429,6 +458,75 @@ export default function CaseStudies() {
             from different parts of the app disagreeing about what
             &ldquo;has access&rdquo; meant. Giving them one shared answer fixed
             more than the nav.
+          </p>
+        </details>
+      </article>
+
+      <article id="white-label-theming" className="case-study mt-8 scroll-mt-6">
+        <h2>White-Label Guest Apps for 500+ Hotels</h2>
+        <p className="subtext">Intelity</p>
+        <h3>Context</h3>
+        <p>
+          Intelity sold guest-facing apps to hotels worldwide, and every hotel
+          wanted the app to look like theirs: their colors, their fonts, their
+          voice, in whatever languages their guests spoke.
+        </p>
+        <p>
+          The apps themselves were pure content consumers. The hotel supplied
+          the text, the menus, and the brand, and the app supplied the layout
+          rules. So the frontend had to look right with content and colors it
+          had never seen before.
+        </p>
+        <h3>Outcome</h3>
+        <p>
+          The same apps ran in 500+ hotels around the world, each one fully
+          branded and localized. Launching a new customer was a theming task,
+          not a development project: I&rsquo;d get a design doc, translate it
+          into about 20 Sass variables, and the whole app took on the new
+          brand.
+        </p>
+        <details className="mt-5">
+          <summary>How I built it</summary>
+          <h3>My Role</h3>
+          <p>
+            I built the guest-facing web experiences and the theming layer
+            behind them, and I turned each new customer&rsquo;s design doc into
+            a working theme.
+          </p>
+          <h3>Constraints</h3>
+          <ul className="list-inside list-disc">
+            <li>
+              Every piece of text was customer-configured and could change per
+              language
+            </li>
+            <li>Layouts had to work right-to-left as well as left-to-right</li>
+            <li>The UI had to hold up under any combination of brand colors</li>
+            <li>Nothing could be hard-coded, not even a single color or string</li>
+          </ul>
+          <h3>Decisions & Tradeoffs</h3>
+          <p>
+            I kept the theme surface deliberately small. About 20 variables
+            covered colors, typography, and a few layout values, and every
+            component pulled from them. A bigger theme API would have given
+            customers more knobs, but a small one meant every brand looked
+            intentional and new themes were quick to turn around.
+          </p>
+          <h3>Implementation</h3>
+          <p>
+            Components never referenced a raw color, font, or string. Styles
+            came from the theme, text came from the customer&rsquo;s content in
+            the guest&rsquo;s language, and layouts were built to mirror
+            cleanly for right-to-left languages.
+          </p>
+          <CodeSample label="Simplified reconstruction of a hotel theme file">
+            {themeSample}
+          </CodeSample>
+          <p>
+            Because the apps only consumed content, the hard part was making
+            layouts resilient: translations that ran long, ones that ran
+            short, right-to-left scripts, and brand palettes I&rsquo;d never
+            have picked myself all had to land on the same rules and still look
+            good.
           </p>
         </details>
       </article>
